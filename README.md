@@ -39,3 +39,8 @@ The product resumes with three quarters of each register lost. That fits his fin
 [1] 158
 ```
 
+Note that bad is 0 when
+```
+> sessionInfo()$BLAS
+[1] "/Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dylib"
+```
