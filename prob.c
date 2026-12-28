@@ -1,4 +1,4 @@
-/* clang -O2 -DACCELERATE_NEW_LAPACK sig.c -framework Accelerate -o sigc */
+/* clang -O2 -DACCELERATE_NEW_LAPACK prob.c -framework Accelerate -o sigc */
 /* then */
 /* ./sigc on */
 /* will report errors */
