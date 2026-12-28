@@ -17,3 +17,25 @@ On M4 and later, Accelerate uses Arm's matrix extension (SME). It runs in "strea
 The R-SIG-Mac author, reading Apple's kernel source, concluded that the kernel enters the handler without leaving streaming mode, then keeps only 128 bits of each vector register on return. mail-archive.com
 
 The product resumes with three quarters of each register lost. That fits his finding that some wrong cells were exactly zero. mail-archive.com
+
+## R code
+```
+> source("prob.R", echo=TRUE)
+
+>   library(parallel)
+1/0 packages newly attached/loaded, see sessionInfo() for details.
+
+>   set.seed(1); x <- runif(3752); y <- runif(306) # big enough to use Arm matrix extension "SME"
+
+>   ref <- x %*% t(y)
+
+>   bad <- 0
+
+>   for (r in 1:200) {
++     mclapply(1:6, identity, mc.cores = 6)      # the children do nothing
++     bad <- bad + !identical(x %*% t(y), ref)   # c .... [TRUNCATED] 
+
+>   bad   # 155 of 200 here; 0 without the mclapply line
+[1] 158
+```
+
