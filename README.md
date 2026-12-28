@@ -1,2 +1,19 @@
 # veclibProblem
-provides code showing interaction between mclapply and macos signal handling
+provides code showing interaction between mclapply and macos signal handling.  Claude's account:
+
+## What the C code does'
+
+It computes a rank-1 product z = x yᵀ (3752 × 306) once as a reference. It then recomputes it for 5 seconds and compares each result byte for byte.
+With any command-line argument, a 1 ms SIGALRM timer runs. Its handler only increments a counter, so it can't legitimately affect z.
+
+The exact comparison is fair here. With an inner dimension of 1, each cell is a single multiplication. There is no summation order for threading to change, so any mismatch is a real error.
+
+Run it both ways. Zero wrong without an argument and some wrong with one points to signals as the cause.
+
+## Likely mechanism
+
+On M4 and later, Accelerate uses Arm's matrix extension (SME). It runs in "streaming mode" with 512-bit vector registers.
+
+The R-SIG-Mac author, reading Apple's kernel source, concluded that the kernel enters the handler without leaving streaming mode, then keeps only 128 bits of each vector register on return. mail-archive.com
+
+The product resumes with three quarters of each register lost. That fits his finding that some wrong cells were exactly zero. mail-archive.com
